@@ -1,0 +1,12 @@
+# IDE и системные файлы
+.idea/
+*.iml
+.DS_Store
+
+# Android / Gradle
+.gradle/
+/build/
+/local.properties
+/captures
+.externalNativeBuild
+.cxx
