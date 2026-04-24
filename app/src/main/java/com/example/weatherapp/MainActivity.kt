@@ -1,47 +1,63 @@
 package com.example.weatherapp
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.weatherapp.ui.theme.WeatherAppTheme
+import com.example.weatherapp.util.CityListScreen
+
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.weatherapp.data.model.CityWeather
+import com.example.weatherapp.ui.theme.DetailScreen
+import com.google.gson.Gson
+import java.net.URLDecoder
+import java.net.URLEncoder
 
 class MainActivity : ComponentActivity() {
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             WeatherAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                WeatherNavGraph()
             }
         }
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun WeatherNavGraph() {
+    val navController = rememberNavController()
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    WeatherAppTheme {
-        Greeting("Android")
+    NavHost(navController = navController, startDestination = "city_list") {
+        composable("city_list") {
+            CityListScreen(
+                onCityClick = { cityWeather ->
+                    val json = Gson().toJson(cityWeather)
+                    val encoded = URLEncoder.encode(json, "UTF-8")
+                    navController.navigate("detail/$encoded")
+                }
+            )
+        }
+        composable(
+            route = "detail/{cityWeather}",
+            arguments = listOf(navArgument("cityWeather") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val json = backStackEntry.arguments?.getString("cityWeather") ?: ""
+            val decoded = URLDecoder.decode(json, "UTF-8")
+            val cityWeather = Gson().fromJson(decoded, CityWeather::class.java)
+            DetailScreen(
+                cityWeather = cityWeather,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
     }
 }
