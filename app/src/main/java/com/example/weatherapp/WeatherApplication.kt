@@ -5,7 +5,6 @@ import com.example.weatherapp.data.AppContainer
 import com.example.weatherapp.data.DefaultAppContainer
 
 
-
 class WeatherApplication : Application() {
     lateinit var container: AppContainer
 

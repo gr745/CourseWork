@@ -19,7 +19,6 @@ class WeatherViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
             try {
-                // 1. Получаем координаты города
                 val cities = repository.getCityCoordinates(cityName, country)
                 if (cities.isEmpty()) {
                     _uiState.value = _uiState.value.copy(
@@ -29,16 +28,14 @@ class WeatherViewModel(
                     return@launch
                 }
                 val city = cities.first()
-
-                // 2. Получаем прогноз погоды по координатам
                 val weather = repository.getWeatherForecast(city.latitude, city.longitude)
                 val cityWeather = weather.copy(cityName = city.name)
 
-                // 3. Добавляем в список (пока без дубликатов)
                 val currentCities = _uiState.value.cities.toMutableList()
                 if (currentCities.none { it.cityName.equals(city.name, ignoreCase = true) }) {
                     currentCities.add(cityWeather)
                 }
+
                 _uiState.value = _uiState.value.copy(
                     cities = currentCities,
                     isLoading = false,

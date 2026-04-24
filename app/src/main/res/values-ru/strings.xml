@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Прогноз погоды</string>
+
+    <!-- Main Screen -->
+    <string name="weather_forecast">Прогноз погоды</string>
+    <string name="add_city">Добавить город</string>
+    <string name="city_name_label">Название города</string>
+    <string name="add_button">Добавить</string>
+    <string name="close_button">Закрыть</string>
+    <string name="delete_city">Удалить город</string>
+    <string name="no_cities">Нет добавленных городов</string>
+    <string name="tap_plus_to_add">Нажмите + чтобы добавить город</string>
+    <string name="city_not_found">Город не найден</string>
+
+    <!-- Detail Screen -->
+    <string name="back_button">Назад</string>
+    <string name="forecast_for_days">Прогноз на %d дней</string>
+    <string name="today">Сегодня</string>
+    <string name="max_temp">Макс</string>
+    <string name="min_temp">Мин</string>
+    <string name="sunrise">Восход</string>
+    <string name="sunset">Закат</string>
+    <string name="temperature_unit">°C</string>
+
+    <!-- Weather Descriptions -->
+    <string name="weather_clear">Ясно</string>
+    <string name="weather_partly_cloudy">Переменная облачность</string>
+    <string name="weather_fog">Туман</string>
+    <string name="weather_drizzle">Морось</string>
+    <string name="weather_freezing_rain">Ледяной дождь</string>
+    <string name="weather_rain">Дождь</string>
+    <string name="weather_snow">Снег</string>
+    <string name="weather_snow_grains">Снежные зерна</string>
+    <string name="weather_showers">Ливень</string>
+    <string name="weather_snowfall">Снегопад</string>
+    <string name="weather_thunderstorm">Гроза</string>
+    <string name="weather_thunderstorm_hail">Гроза с градом</string>
+    <string name="weather_unknown">Неизвестно</string>
+
+    <!-- Error messages -->
+    <string name="loading_failed">Не удалось загрузить данные</string>
+    <string name="retry">Повторить</string>
+    <string name="loading">Загрузка…</string>
+    <string name="error_generic">Что-то пошло не так</string>
+</resources>

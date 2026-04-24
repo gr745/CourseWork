@@ -15,6 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,69 +25,114 @@ import com.example.weatherapp.WeatherApplication
 import com.example.weatherapp.data.model.CityWeather
 import com.example.weatherapp.ui.citylist.WeatherViewModel
 import com.example.weatherapp.ui.citylist.WeatherViewModelFactory
+import com.example.weatherapp.R
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CityListScreen(
     viewModel: WeatherViewModel = viewModel(
         factory = WeatherViewModelFactory(
-            (WeatherApplication.instance).container.weatherRepository
+            WeatherApplication.instance.container.weatherRepository
         )
     ),
     onCityClick: (CityWeather) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var newCityName by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Прогноз погоды") },
+                title = { Text(stringResource(R.string.weather_forecast)) },
                 actions = {
                     IconButton(onClick = { viewModel.toggleAddCityMode() }) {
-                        Icon(Icons.Default.Add, contentDescription = "Добавить город")
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_city))
                     }
                 }
             )
-        },
-        snackbarHost = {
-            uiState.errorMessage?.let { message ->
-                Snackbar(
-                    modifier = Modifier.padding(16.dp),
-                    action = {
-                        TextButton(onClick = { viewModel.clearError() }) {
-                            Text("OK")
-                        }
-                    }
-                ) {
-                    Text(message)
-                }
-            }
         }
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
-            // Панель добавления города
+
             if (uiState.isAddingCity) {
-                AddCityPanel(
-                    cityName = newCityName,
-                    onCityNameChange = { newCityName = it },
-                    onAddClick = {
-                        if (newCityName.isNotBlank()) {
-                            viewModel.addCity(newCityName)
-                            newCityName = ""
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = newCityName,
+                            onValueChange = { newCityName = it },
+                            label = { Text(stringResource(R.string.city_name_label)) },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(onClick = {
+                            if (newCityName.isNotBlank()) {
+                                viewModel.addCity(newCityName)
+                                newCityName = ""
+                            }
+                        }) {
+                            Text(stringResource(R.string.add_button))
                         }
-                    },
-                    onDismiss = { viewModel.toggleAddCityMode() }
-                )
+                        IconButton(onClick = { viewModel.toggleAddCityMode() }) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close_button))
+                        }
+                    }
+                }
             }
 
-            // Индикатор загрузки
+
             if (uiState.isLoading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
 
-            // Список городов
+
+            uiState.errorMessage?.let { message ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE))
+                ) {
+                    Text(
+                        text = message,
+                        modifier = Modifier.padding(16.dp),
+                        color = Color(0xFFC62828)
+                    )
+                }
+            }
+
             if (uiState.cities.isEmpty() && !uiState.isLoading) {
-                EmptyState()
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🌤️", fontSize = 64.sp)
+                        Text(
+                            stringResource(R.string.no_cities),
+                            fontSize = 18.sp,
+                            color = Color.Black
+                        )
+                        Text(
+                            stringResource(R.string.tap_plus_to_add),
+                            fontSize = 14.sp,
+                            color = Color.Black
+                        )
+                    }
+                }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(uiState.cities, key = { it.cityName }) { cityWeather ->
@@ -96,45 +143,6 @@ fun CityListScreen(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun AddCityPanel(
-    cityName: String,
-    onCityNameChange: (String) -> Unit,
-    onAddClick: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = cityName,
-                onValueChange = onCityNameChange,
-                label = { Text("Название города") },
-                modifier = Modifier.weight(1f),
-                singleLine = true
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = onAddClick) {
-                Text("Добавить")
-            }
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Default.Close, contentDescription = "Закрыть")
             }
         }
     }
@@ -186,11 +194,11 @@ fun CityWeatherCard(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "↑ ${todayForecast.maxTemp}°C",
+                            text = "${stringResource(R.string.max_temp)}: ${todayForecast.maxTemp}${stringResource(R.string.temperature_unit)}",
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "↓ ${todayForecast.minTemp}°C",
+                            text = "${stringResource(R.string.min_temp)}: ${todayForecast.minTemp}${stringResource(R.string.temperature_unit)}",
                             color = Color.Gray
                         )
                     }
@@ -198,36 +206,11 @@ fun CityWeatherCard(
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Удалить город",
+                        contentDescription = stringResource(R.string.delete_city),
                         tint = Color.Red.copy(alpha = 0.6f)
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun EmptyState() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "🏙️",
-                fontSize = 64.sp
-            )
-            Text(
-                text = "Нет добавленных городов",
-                fontSize = 18.sp,
-                color = Color.Gray
-            )
-            Text(
-                text = "Нажмите + чтобы добавить город",
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
         }
     }
 }

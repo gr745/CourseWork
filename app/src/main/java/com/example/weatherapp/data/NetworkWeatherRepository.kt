@@ -30,7 +30,7 @@ class NetworkWeatherRepository(
             )
         }
         return CityWeather(
-            cityName = "",  // будет заполнено во ViewModel после получения названия города
+            cityName = "",
             latitude = lat,
             longitude = lon,
             dailyForecast = daysList
